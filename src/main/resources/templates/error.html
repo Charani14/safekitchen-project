@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Error')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+    <div class="card card-body border-danger">
+        <h4 class="text-danger">Oops</h4>
+        <p th:text="${message} ?: 'Something went wrong. Please try again.'">Message</p>
+        <a class="btn btn-secondary" th:href="@{/dashboard}">Go to dashboard</a>
+    </div>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

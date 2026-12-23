@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Manager Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+    <div th:replace="~{fragments :: banner('Manager Dashboard', 'Live view of stock health, staff and daily hygiene work.')}"></div>
+
+    <div class="sk-page-head">
+        <div>
+            <h4 class="sk-title" th:text="${hotel.name}">Hotel</h4>
+            <p class="sk-subtitle">Summary of today's stock and hygiene status</p>
+        </div>
+    </div>
+
+    <div class="alert alert-warning" th:if="${approval != null and approval.name() == 'PENDING'}">
+        <i class="bi bi-hourglass-split"></i> Your hotel is waiting for officer approval. Customers and staff can see it after approval.
+    </div>
+    <div class="alert alert-danger" th:if="${approval != null and approval.name() == 'REJECTED'}">
+        <i class="bi bi-x-circle"></i> Your hotel registration was not approved by the officer. Please contact the officer.
+    </div>
+
+    <div class="row g-3">
+        <div class="col-6 col-lg-4">
+            <div class="sk-stat"><span class="sk-stat-icon"><i class="bi bi-box-seam"></i></span>
+                <div><small>Total stock</small><div class="sk-value" th:text="${total}">0</div></div></div>
+        </div>
+        <div class="col-6 col-lg-4">
+            <div class="sk-stat danger"><span class="sk-stat-icon"><i class="bi bi-exclamation-octagon"></i></span>
+                <div><small>Expired</small><div class="sk-value" th:text="${expired}">0</div></div></div>
+        </div>
+        <div class="col-6 col-lg-4">
+            <div class="sk-stat warning"><span class="sk-stat-icon"><i class="bi bi-hourglass-split"></i></span>
+                <div><small>Expiring in 3 days</small><div class="sk-value" th:text="${expiring}">0</div></div></div>
+        </div>
+        <div class="col-6 col-lg-4">
+            <div class="sk-stat"><span class="sk-stat-icon"><i class="bi bi-people"></i></span>
+                <div><small>Staff</small><div class="sk-value" th:text="${staffCount}">0</div></div></div>
+        </div>
+        <div class="col-6 col-lg-4">
+            <div class="sk-stat"><span class="sk-stat-icon"><i class="bi bi-droplet"></i></span>
+                <div><small>Cleaning entries today</small><div class="sk-value" th:text="${todayLogs}">0</div></div></div>
+        </div>
+    </div>
+
+    <h5 class="sk-section mt-4">Daily tracking (last 7 days)</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover bg-white">
+            <thead><tr><th>Date</th><th>Cleaning entries</th><th>Avg temp (C)</th><th>Stock added</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${daily}">
+                <td th:text="${r.date}">2026-12-14</td>
+                <td th:text="${r.cleaningCount}">0</td>
+                <td th:text="${r.avgTemp != null ? #numbers.formatDecimal(r.avgTemp,1,1) : '-'}">-</td>
+                <td th:text="${r.stockAdded}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

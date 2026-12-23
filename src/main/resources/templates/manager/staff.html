@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Staff')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+    <h4 class="sk-title">Staff</h4>
+    <table class="table table-bordered bg-white align-middle">
+        <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Duty Start</th><th>Duty End</th><th>Action</th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${staff}">
+            <td th:text="${u.name}">Staff</td><td th:text="${u.email}">mail</td>
+            <td th:text="${u.dutyStart ?: '-'}">-</td><td th:text="${u.dutyEnd ?: '-'}">-</td>
+            <td><a class="btn btn-sm btn-outline-primary" th:href="@{/manager/staff/{id}/duty(id=${u.id})}">Set Duty</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(staff)}"><td colspan="5" class="text-muted">No staff yet</td></tr>
+        </tbody>
+    </table>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

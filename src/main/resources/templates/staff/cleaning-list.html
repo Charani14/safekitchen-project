@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cleaning Logs')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="sk-title">Cleaning Logs</h4>
+        <a class="btn btn-success" th:href="@{/staff/cleaning/new}">+ Add Entry</a>
+    </div>
+    <table class="table table-bordered bg-white">
+        <thead class="table-light"><tr><th>Date</th><th>Area</th><th>Work Done</th><th>Temp (C)</th><th>By</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${logs}">
+            <td th:text="${l.logDate}">2026-12-14</td><td th:text="${l.area}">KITCHEN</td>
+            <td th:text="${l.workDone}">Cleaned</td><td th:text="${l.temperature}">4.0</td>
+            <td th:text="${l.user.name}">Staff</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(logs)}"><td colspan="5" class="text-muted">No logs yet</td></tr>
+        </tbody>
+    </table>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

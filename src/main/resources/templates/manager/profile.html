@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Hotel Profile')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+
+    <div class="sk-page-head">
+        <div>
+            <h4 class="sk-title">Hotel profile</h4>
+            <p class="sk-subtitle">Photo and description are shown to customers on the home page.</p>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${param.saved}"><i class="bi bi-check-circle"></i> Profile saved</div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="row g-4">
+        <!-- preview -->
+        <div class="col-lg-5">
+            <div class="card overflow-hidden">
+                <img class="sk-hotel-hero" th:src="${hotel.imagePath ?: '/images/hotel-placeholder.svg'}" alt="Hotel photo">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-1" th:text="${hotel.name}">Hotel</h5>
+                    <p class="small text-muted mb-2"><i class="bi bi-geo-alt"></i> <span th:text="${hotel.address}">Address</span></p>
+                    <div class="sk-rating-box mt-0">
+                        <div class="sk-rating-num" th:text="${#numbers.formatDecimal(average,1,1)}">0.0</div>
+                        <div>
+                            <span th:replace="~{fragments :: stars(${average})}"></span>
+                            <div class="small text-muted"><span th:text="${reviewCount}">0</span> customer reviews</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- edit form -->
+        <div class="col-lg-7">
+            <div class="card card-body">
+                <form th:object="${form}" th:action="@{/manager/profile}" method="post" enctype="multipart/form-data">
+                    <label class="form-label">Hotel photo</label>
+                    <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="form-control">
+                    <div class="form-text">JPG, PNG or WEBP, maximum 2 MB. Leave empty to keep the current photo.</div>
+
+                    <label class="form-label mt-3">Description</label>
+                    <textarea th:field="*{description}" rows="5" class="form-control"
+                              placeholder="Tell customers about your kitchen, cleanliness and food"></textarea>
+                    <div class="text-danger small" th:errors="*{description}"></div>
+
+                    <button class="btn btn-success mt-4" type="submit"><i class="bi bi-cloud-arrow-up"></i> Save profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- latest reviews -->
+    <h5 class="sk-section mt-4">Latest customer reviews</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered bg-white">
+            <thead><tr><th>Customer</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
+            <tbody>
+            <tr th:each="rv : ${reviews}">
+                <td th:text="${rv.customerName}">Name</td>
+                <td><span th:replace="~{fragments :: stars(${rv.rating})}"></span></td>
+                <td th:text="${rv.comment}">comment</td>
+                <td th:text="${#temporals.format(rv.createdAt, 'dd MMM yyyy')}">date</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reviews)}"><td colspan="4" class="text-center text-muted py-3">No reviews yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

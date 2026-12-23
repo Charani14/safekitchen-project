@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Work Done')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+    <h4 class="sk-title">Work Done by Staff</h4>
+
+    <h5 class="sk-section">Cleaning Logs</h5>
+    <table class="table table-bordered bg-white mb-4">
+        <thead class="table-light"><tr><th>Date</th><th>Area</th><th>Work Done</th><th>Temp (C)</th><th>By</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${logs}">
+            <td th:text="${l.logDate}">2026-12-14</td><td th:text="${l.area}">KITCHEN</td>
+            <td th:text="${l.workDone}">Cleaned</td><td th:text="${l.temperature}">4.0</td>
+            <td th:text="${l.user.name}">Staff</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(logs)}"><td colspan="5" class="text-muted">No logs</td></tr>
+        </tbody>
+    </table>
+
+    <h5 class="sk-section">Stock Added</h5>
+    <table class="table table-bordered bg-white">
+        <thead class="table-light"><tr><th>Name</th><th>Type</th><th>Qty</th><th>Expiry</th><th>Added By</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${items}" th:classappend="${s.expired ? 'table-danger' : ''}">
+            <td th:text="${s.name}">Item</td><td th:text="${s.type}">VEG</td>
+            <td th:text="${s.quantity + ' ' + s.unit}">1 kg</td>
+            <td th:text="${s.expiryDate}">2026-12-20</td><td th:text="${s.addedBy.name}">Staff</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(items)}"><td colspan="5" class="text-muted">No stock</td></tr>
+        </tbody>
+    </table>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

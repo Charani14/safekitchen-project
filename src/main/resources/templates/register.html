@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Sign up')}"></head>
+<body>
+<div class="sk-auth-wrap">
+    <div class="card sk-auth-card" style="max-width: 580px;">
+
+        <div class="text-center">
+            <div class="sk-logo-mark"><i class="bi bi-person-plus"></i></div>
+            <div class="sk-logo">Create your account</div>
+            <div class="sk-logo-sub">Managers register their hotel. Staff join an existing hotel.</div>
+        </div>
+
+        <div class="alert alert-danger" th:if="${error}"><i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span></div>
+
+        <form th:object="${form}" th:action="@{/register}" method="post">
+
+            <!-- account details -->
+            <label class="form-label">Your name</label>
+            <input type="text" th:field="*{name}" class="form-control" placeholder="Full name">
+            <div class="text-danger small" th:errors="*{name}"></div>
+
+            <label class="form-label mt-3">Email</label>
+            <input type="email" th:field="*{email}" class="form-control" placeholder="name@example.com">
+            <div class="text-danger small" th:errors="*{email}"></div>
+
+            <label class="form-label mt-3">Password</label>
+            <input type="password" th:field="*{password}" class="form-control" placeholder="At least 6 characters">
+            <div class="text-danger small" th:errors="*{password}"></div>
+
+            <!-- role -->
+            <label class="form-label mt-3">I am a</label>
+            <div class="d-flex gap-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" th:field="*{role}" value="MANAGER" onchange="skRole()">
+                    <label class="form-check-label">Hotel manager (new hotel)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" th:field="*{role}" value="STAFF" onchange="skRole()">
+                    <label class="form-check-label">Staff (existing hotel)</label>
+                </div>
+            </div>
+            <div class="text-danger small" th:errors="*{role}"></div>
+
+            <!-- manager only: hotel details -->
+            <div id="managerBox" class="sk-box mt-3" style="display:none;">
+                <div class="fw-semibold mb-2"><i class="bi bi-building"></i> Register your hotel</div>
+
+                <label class="form-label">Hotel name</label>
+                <input type="text" th:field="*{hotelName}" class="form-control" placeholder="Enter hotel name">
+                <div class="text-danger small" th:errors="*{hotelName}"></div>
+
+                <label class="form-label mt-2">Owner name</label>
+                <input type="text" th:field="*{ownerName}" class="form-control" placeholder="Enter owner name">
+                <div class="text-danger small" th:errors="*{ownerName}"></div>
+
+                <label class="form-label mt-2">Hotel address</label>
+                <input type="text" th:field="*{address}" class="form-control" placeholder="Enter hotel address">
+                <div class="text-danger small" th:errors="*{address}"></div>
+            </div>
+
+            <!-- license: both roles -->
+            <label class="form-label mt-3">FSSAI license number</label>
+            <input type="text" th:field="*{licenseNo}" class="form-control" maxlength="50" autocomplete="off"
+                   placeholder="Enter license number, e.g. FSSAI-MP-1001">
+            <div class="form-text" id="licenseHelp">Letters, numbers, dashes and symbols are all allowed.</div>
+            <div class="text-danger small" th:errors="*{licenseNo}"></div>
+
+            <button class="btn btn-success w-100 py-2 fw-semibold mt-4" type="submit">
+                <i class="bi bi-check2-circle"></i> Create account
+            </button>
+        </form>
+
+        <p class="text-center mt-3 mb-0 small">Already registered? <a th:href="@{/login}">Login here</a></p>
+    </div>
+</div>
+
+<script>
+    // Show hotel details only for manager sign up; change license help text by role
+    function skRole() {
+        var checked = document.querySelector('input[name="role"]:checked');
+        var isManager = checked && checked.value === 'MANAGER';
+        document.getElementById('managerBox').style.display = isManager ? 'block' : 'none';
+        document.getElementById('licenseHelp').textContent = isManager
+            ? 'License number of the new hotel. It must be unique.'
+            : 'License number of the hotel you work in. Ask your manager if you are not sure.';
+    }
+    document.addEventListener('DOMContentLoaded', skRole);
+</script>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

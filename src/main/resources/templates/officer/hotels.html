@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Hotels')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+    <div th:replace="~{fragments :: banner('Hotels', 'Approve new hotels registered by managers, and manage approved hotels.')}"></div>
+
+    <div class="alert alert-success" th:if="${param.approved}"><i class="bi bi-check-circle"></i> Hotel approved. It is now visible on the public home page.</div>
+    <div class="alert alert-warning" th:if="${param.rejected}"><i class="bi bi-x-circle"></i> Hotel registration rejected.</div>
+
+    <!-- 1. pending approvals -->
+    <h5 class="sk-section">Waiting for approval (<span th:text="${#lists.size(pending)}">0</span>)</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered bg-white">
+            <thead><tr><th>Hotel</th><th>Owner</th><th>Address</th><th>License</th><th>Decision</th></tr></thead>
+            <tbody>
+            <tr th:each="h : ${pending}">
+                <td class="fw-semibold" th:text="${h.name}">Hotel</td>
+                <td th:text="${h.ownerName}">Owner</td>
+                <td th:text="${h.address}">Address</td>
+                <td th:text="${h.licenseNo}">LIC</td>
+                <td class="text-nowrap">
+                    <form th:action="@{/officer/hotels/{id}/approve(id=${h.id})}" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-check2"></i> Approve</button>
+                    </form>
+                    <form th:action="@{/officer/hotels/{id}/reject(id=${h.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Reject this hotel registration?');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-x"></i> Not approve</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(pending)}">
+                <td colspan="5" class="text-center text-muted py-3">No hotels waiting for approval</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 2. approved and rejected hotels -->
+    <h5 class="sk-section mt-4">All hotels</h5>
+    <form method="get" th:action="@{/officer/hotels}" class="sk-toolbar d-flex gap-2">
+        <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Search by name or license">
+        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i> Search</button>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered bg-white">
+            <thead><tr><th>Name</th><th>Owner</th><th>License</th><th>Approval</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="h : ${hotels}">
+                <td class="fw-semibold" th:text="${h.name}">Hotel</td>
+                <td th:text="${h.ownerName}">Owner</td>
+                <td th:text="${h.licenseNo}">LIC</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${h.approvalStatus != null and h.approvalStatus.name() == 'APPROVED' ? 'bg-success' : 'bg-danger'}"
+                          th:text="${h.approvalStatus != null ? h.approvalStatus : 'APPROVED'}">APPROVED</span>
+                </td>
+                <td><span th:replace="~{fragments :: statusBadge(${h.status})}"></span></td>
+                <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/officer/hotels/{id}(id=${h.id})}"><i class="bi bi-eye"></i> View</a>
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/officer/hotels/{id}/edit(id=${h.id})}"><i class="bi bi-pencil"></i> Edit</a>
+                    <form th:action="@{/officer/hotels/{id}/delete(id=${h.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this hotel? Its staff, manager, stock, cleaning logs and reviews will also be deleted. This cannot be undone.');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash3"></i> Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(hotels)}"><td colspan="6" class="text-center text-muted py-3">No hotels found</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

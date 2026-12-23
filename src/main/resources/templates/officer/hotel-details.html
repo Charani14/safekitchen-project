@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Hotel Profile')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+
+    <!-- page header with actions -->
+    <div class="sk-page-head">
+        <div>
+            <h4 class="sk-title" th:text="${hotel.name}">Hotel</h4>
+            <p class="sk-subtitle">License <span th:text="${hotel.licenseNo}">LIC</span> &middot; Owner <span th:text="${hotel.ownerName}">Owner</span></p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-warning" th:href="@{/officer/hotels/{id}/raid(id=${hotel.id})}"><i class="bi bi-clipboard-check"></i> Inspection and status</a>
+            <a class="btn btn-outline-primary" th:href="@{/hotels/{id}(id=${hotel.id})}"><i class="bi bi-globe"></i> Public page</a>
+            <a class="btn btn-outline-secondary" th:href="@{/officer/hotels/{id}/edit(id=${hotel.id})}"><i class="bi bi-pencil"></i> Edit</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- left: profile and public rating -->
+        <div class="col-lg-4">
+            <div class="card overflow-hidden">
+                <img class="sk-hotel-hero" th:src="${hotel.imagePath ?: '/images/hotel-placeholder.svg'}" alt="Hotel photo">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted">Current status</span>
+                        <span th:replace="~{fragments :: statusBadge(${hotel.status})}"></span>
+                    </div>
+                    <div class="sk-rating-box mt-0">
+                        <div class="sk-rating-num" th:text="${#numbers.formatDecimal(average,1,1)}">0.0</div>
+                        <div>
+                            <span th:replace="~{fragments :: stars(${average})}"></span>
+                            <div class="small text-muted"><span th:text="${reviewCount}">0</span> customer reviews</div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Address</span><span class="text-end" th:text="${hotel.address}">Address</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Last inspection</span><span th:text="${hotel.lastRaidDate ?: 'Not yet'}">-</span>
+                    </div>
+                    <div class="small">
+                        <span class="text-muted d-block mb-1">Officer remark</span>
+                        <p class="mb-0" th:text="${hotel.officerRemark ?: 'No remark yet'}">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- right: daily tracking -->
+        <div class="col-lg-8">
+            <h5 class="sk-section">Daily tracking (last 14 days)</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover bg-white">
+                    <thead>
+                    <tr><th>Date</th><th>Cleaning entries</th><th>Avg temp (C)</th><th>Stock added</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${daily}">
+                        <td th:text="${r.date}">2026-12-14</td>
+                        <td>
+                            <span class="badge" th:classappend="${r.cleaningCount > 0 ? 'bg-success' : 'bg-secondary'}"
+                                  th:text="${r.cleaningCount}">0</span>
+                        </td>
+                        <td th:text="${r.avgTemp != null ? #numbers.formatDecimal(r.avgTemp,1,1) : '-'}">-</td>
+                        <td th:text="${r.stockAdded}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- customer reviews -->
+    <h5 class="sk-section mt-4">Customer reviews</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered bg-white">
+            <thead><tr><th>Customer</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
+            <tbody>
+            <tr th:each="rv : ${reviews}">
+                <td class="fw-semibold" th:text="${rv.customerName}">Name</td>
+                <td><span th:replace="~{fragments :: stars(${rv.rating})}"></span></td>
+                <td th:text="${rv.comment}">comment</td>
+                <td th:text="${#temporals.format(rv.createdAt, 'dd MMM yyyy')}">date</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reviews)}"><td colspan="4" class="text-center text-muted py-3">No reviews yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- staff -->
+    <h5 class="sk-section mt-4">Staff and duty timing</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered bg-white">
+            <thead><tr><th>Name</th><th>Email</th><th>Duty start</th><th>Duty end</th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${staff}">
+                <td th:text="${u.name}">Staff</td><td th:text="${u.email}">mail</td>
+                <td th:text="${u.dutyStart ?: '-'}">-</td><td th:text="${u.dutyEnd ?: '-'}">-</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(staff)}"><td colspan="4" class="text-center text-muted py-3">No staff yet</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- stock -->
+    <h5 class="sk-section mt-4">Stock</h5>
+    <div th:replace="~{fragments :: stockTable(${stock}, false)}"></div>
+
+    <!-- cleaning logs -->
+    <h5 class="sk-section mt-4">Cleaning logs</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered bg-white">
+            <thead><tr><th>Date</th><th>Area</th><th>Work done</th><th>Temp (C)</th><th>By</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${logs}">
+                <td th:text="${l.logDate}">2026-12-14</td><td th:text="${l.area}">KITCHEN</td>
+                <td th:text="${l.workDone}">Cleaned</td><td th:text="${l.temperature}">4.0</td>
+                <td th:text="${l.user.name}">Staff</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(logs)}"><td colspan="5" class="text-center text-muted py-3">No logs</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <a class="btn btn-secondary mt-4 mb-3" th:href="@{/officer/hotels}"><i class="bi bi-arrow-left"></i> Back to list</a>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

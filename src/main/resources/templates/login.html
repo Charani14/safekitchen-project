@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Login')}"></head>
+<body>
+	<div class="sk-auth-split">
+		<div class="sk-auth-hero">
+			<div class="sk-logo-mark"
+				style="background: rgba(255, 255, 255, .18); box-shadow: none; margin: 0">
+				<i class="bi bi-shield-check"></i>
+			</div>
+			<h1>SafeKitchen</h1>
+			<p class="lead">Digital hygiene and stock records for hotels and
+				kitchens, checked by government officers.</p>
+			<ul class="sk-feature-list">
+				<li><i class="bi bi-box-seam"></i> Stock with expiry and
+					low-stock alerts</li>
+				<li><i class="bi bi-droplet"></i> Daily cleaning and
+					temperature logs</li>
+				<li><i class="bi bi-shield-lock"></i> Role based access, JWT
+					secured</li>
+			</ul>
+			<img th:src="@{/images/hero-kitchen.svg}" alt="Kitchen illustration"
+				class="mt-4 d-none d-md-block">
+		</div>
+		<div class="sk-auth-form-side">
+			<div class="card sk-auth-card w-100">
+				<div class="sk-logo">Welcome back</div>
+				<div class="sk-logo-sub">Login with your registered email</div>
+
+				<div class="alert alert-danger" th:if="${param.error}">
+					<i class="bi bi-exclamation-triangle"></i> Email or password is
+					wrong
+				</div>
+				<div class="alert alert-success" th:if="${param.registered}">
+					<i class="bi bi-check-circle"></i> Sign up done. Please login.
+				</div>
+				<div class="alert alert-info" th:if="${param.logout}">
+					<i class="bi bi-info-circle"></i> You have logged out
+				</div>
+				<div class="alert alert-warning" th:if="${param.pending}">
+					<i class="bi bi-hourglass-split"></i> Your hotel is waiting for
+					officer approval. You can login after approval.
+				</div>
+				<div class="alert alert-danger" th:if="${param.rejected}">
+					<i class="bi bi-x-circle"></i> Your hotel registration was not
+					approved. Please contact the officer.
+				</div>
+
+				<form th:action="@{/login}" method="post">
+					<label class="form-label">Email</label>
+					<div class="input-group mb-3">
+						<span class="input-group-text bg-white"><i
+							class="bi bi-envelope"></i></span> <input type="email" name="email"
+							class="form-control" placeholder="name@example.com" required>
+					</div>
+					<label class="form-label">Password</label>
+					<div class="input-group mb-4">
+						<span class="input-group-text bg-white"><i
+							class="bi bi-lock"></i></span> <input type="password" name="password"
+							class="form-control" placeholder="Enter password" required>
+					</div>
+					<button class="btn btn-success w-100 py-2 fw-semibold"
+						type="submit">
+						<i class="bi bi-box-arrow-in-right"></i> Login
+					</button>
+				</form>
+				<p class="text-center mt-3 mb-0 small">
+					Manager or staff? <a th:href="@{/register}">Sign up here</a>
+				</p>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

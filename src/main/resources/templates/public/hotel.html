@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${hotel.name})}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+
+    <a th:href="@{/}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Back to all hotels</a>
+
+    <div class="row g-4 mt-1">
+        <!-- hotel profile -->
+        <div class="col-lg-7">
+            <div class="card overflow-hidden">
+                <img class="sk-hotel-hero" th:src="${hotel.imagePath ?: '/images/hotel-placeholder.svg'}" alt="Hotel photo">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                        <h2 class="sk-title mb-1" th:text="${hotel.name}">Hotel</h2>
+                        <span th:replace="~{fragments :: statusBadge(${hotel.status})}"></span>
+                    </div>
+                    <p class="text-muted mb-2">
+                        <i class="bi bi-geo-alt"></i> <span th:text="${hotel.address}">Address</span>
+                        &middot; Owner: <span th:text="${hotel.ownerName}">Owner</span>
+                    </p>
+                    <p class="mb-3" th:if="${hotel.description}" th:text="${hotel.description}">Description</p>
+
+                    <div class="sk-rating-box">
+                        <div class="sk-rating-num" th:text="${#numbers.formatDecimal(average,1,1)}">0.0</div>
+                        <div>
+                            <span th:replace="~{fragments :: stars(${average})}"></span>
+                            <div class="small text-muted"><span th:text="${count}">0</span> customer reviews</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- review form -->
+        <div class="col-lg-5">
+            <div class="card card-body">
+                <h5 class="sk-section">Share your experience</h5>
+                <div class="alert alert-success" th:if="${reviewed}">
+                    <i class="bi bi-check-circle"></i> Thank you, your review is posted.
+                </div>
+                <form th:object="${reviewForm}" th:action="@{/hotels/{id}/reviews(id=${hotel.id})}" method="post">
+                    <label class="form-label">Your name</label>
+                    <input type="text" th:field="*{customerName}" class="form-control" placeholder="e.g. Rahul">
+                    <div class="text-danger small" th:errors="*{customerName}"></div>
+
+                    <label class="form-label mt-3">Rating</label>
+                    <select th:field="*{rating}" class="form-select">
+                        <option value="">Choose stars...</option>
+                        <option th:each="r : ${#numbers.sequence(5,1,-1)}" th:value="${r}"
+                                th:text="${r == 1 ? '1 star' : r + ' stars'}">5 stars</option>
+                    </select>
+                    <div class="text-danger small" th:errors="*{rating}"></div>
+
+                    <label class="form-label mt-3">Comment</label>
+                    <textarea th:field="*{comment}" rows="4" class="form-control"
+                              placeholder="Food quality, cleanliness, service..."></textarea>
+                    <div class="text-danger small" th:errors="*{comment}"></div>
+
+                    <button class="btn btn-success w-100 mt-4" type="submit"><i class="bi bi-send"></i> Submit review</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- all reviews -->
+    <h5 class="sk-section mt-4">Customer reviews</h5>
+    <div class="card sk-empty" th:if="${#lists.isEmpty(reviews)}">
+        <i class="bi bi-chat-left-text fs-2"></i>
+        <p class="mb-0 mt-2">No reviews yet. Be the first to share your experience.</p>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6" th:each="rv : ${reviews}">
+            <div class="card card-body h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <strong th:text="${rv.customerName}">Name</strong>
+                    <small class="text-muted" th:text="${#temporals.format(rv.createdAt, 'dd MMM yyyy')}">date</small>
+                </div>
+                <div class="my-2"><span th:replace="~{fragments :: stars(${rv.rating})}"></span></div>
+                <p class="mb-0" th:text="${rv.comment}">comment</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- soft background circles -->
+  <circle cx="200" cy="160" r="120" fill="#ffffff" fill-opacity="0.10"/>
+  <circle cx="330" cy="70" r="36" fill="#ffffff" fill-opacity="0.12"/>
+  <circle cx="60" cy="230" r="22" fill="#ffffff" fill-opacity="0.12"/>
+
+  <!-- steam rising from pot (animated) -->
+  <g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.85">
+    <path d="M160 92 C150 75 170 65 160 46">
+      <animate attributeName="opacity" values="0.25;0.95;0.25" dur="2.6s" repeatCount="indefinite"/>
+    </path>
+    <path d="M200 88 C190 68 212 58 200 36">
+      <animate attributeName="opacity" values="0.95;0.25;0.95" dur="2.6s" repeatCount="indefinite"/>
+    </path>
+    <path d="M240 92 C230 75 250 65 240 46">
+      <animate attributeName="opacity" values="0.25;0.95;0.25" dur="2.6s" repeatCount="indefinite"/>
+    </path>
+  </g>
+
+  <!-- pot lid handle and lid -->
+  <rect x="186" y="98" width="28" height="8" rx="4" fill="#d9f2e4"/>
+  <rect x="130" y="104" width="140" height="14" rx="7" fill="#e9f7ef"/>
+
+  <!-- pot body -->
+  <path d="M142 118 H258 V206 C258 236 236 250 200 250 C164 250 142 236 142 206 Z" fill="#ffffff"/>
+  <!-- pot handles -->
+  <rect x="112" y="150" width="30" height="12" rx="6" fill="#d9f2e4"/>
+  <rect x="258" y="150" width="30" height="12" rx="6" fill="#d9f2e4"/>
+  <!-- food inside pot -->
+  <path d="M150 170 H250 V196 C250 214 228 222 200 222 C172 222 150 214 150 196 Z" fill="#7fd3a0"/>
+  <circle cx="176" cy="186" r="6" fill="#f5c26b"/>
+  <circle cx="204" cy="180" r="5" fill="#e76f51"/>
+  <circle cx="226" cy="192" r="6" fill="#f5c26b"/>
+
+  <!-- leaves -->
+  <path d="M70 250 C60 220 80 200 110 204 C104 232 90 248 70 250 Z" fill="#7fd3a0"/>
+  <path d="M330 252 C340 222 322 200 292 206 C298 234 312 250 330 252 Z" fill="#7fd3a0"/>
+
+  <!-- shield badge -->
+  <g transform="translate(300 60)">
+    <path d="M0 -26 L22 -18 V0 C22 16 12 26 0 30 C-12 26 -22 16 -22 0 V-18 Z" fill="#f5c26b"/>
+    <path d="M-10 2 L-3 9 L11 -6" fill="none" stroke="#0a4d32" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

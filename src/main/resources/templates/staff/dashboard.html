@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Staff Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+    <div th:replace="~{fragments :: banner('Kitchen Stock', 'Add, edit and track hotel stock. Red means expired, yellow means expiring soon.')}"></div>
+
+    <div class="sk-page-head">
+        <div>
+            <h4 class="sk-title" th:text="${hotel.name}">Hotel</h4>
+            <p class="sk-subtitle">
+                My duty:
+                <strong th:text="${me.dutyStart ?: '-'}">-</strong> to
+                <strong th:text="${me.dutyEnd ?: '-'}">-</strong>
+            </p>
+        </div>
+        <a class="btn btn-success" th:href="@{/staff/stock/new}"><i class="bi bi-plus-lg"></i> Add stock</a>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}"><i class="bi bi-check-circle"></i> <span th:text="${success}"></span></div>
+    <div class="alert alert-danger" th:if="${error}"><i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <div class="sk-stat danger">
+                <span class="sk-stat-icon"><i class="bi bi-exclamation-octagon"></i></span>
+                <div><small>Expired</small><div class="sk-value" th:text="${expired}">0</div></div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="sk-stat warning">
+                <span class="sk-stat-icon"><i class="bi bi-hourglass-split"></i></span>
+                <div><small>Expiring in 3 days</small><div class="sk-value" th:text="${expiring}">0</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- today's tasks from manager -->
+    <h5 class="sk-section">Today's tasks</h5>
+    <div class="card card-body mb-3">
+        <div class="sk-empty py-2" th:if="${#lists.isEmpty(tasks)}">
+            <i class="bi bi-check2-circle fs-4"></i>
+            <p class="mb-0 mt-1">No open tasks assigned to you.</p>
+        </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 border-bottom"
+             th:each="t : ${tasks}">
+            <div>
+                <strong th:text="${t.name}">Item</strong>
+                <span class="text-muted"> &middot; </span>
+                <span th:text="${t.taskAction.label}">Use first</span>
+                <div class="small text-muted">
+                    <span th:if="${t.taskDate == today}" class="badge bg-info text-dark">TODAY</span>
+                    <span th:unless="${t.taskDate == today}">Assigned on <span th:text="${t.taskDate}">date</span></span>
+                    &middot; Qty <span th:text="${t.quantity + ' ' + t.unit}">1 kg</span>
+                    &middot; Expiry <span th:text="${t.expiryDate}">date</span>
+                </div>
+            </div>
+            <form th:action="@{/staff/stock/{id}/task-done(id=${t.id})}" method="post">
+                <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-check2"></i> Mark done</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="sk-toolbar">
+        <form method="get" th:action="@{/staff/dashboard}" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Search item name">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="type" class="form-select">
+                    <option value="">All types (VEG and NONVEG)</option>
+                    <option th:each="t : ${T(com.safekitchen.model.FoodType).values()}"
+                            th:value="${t}" th:text="${t}" th:selected="${type == t}">VEG</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-outline-secondary w-100" type="submit"><i class="bi bi-funnel"></i> Apply</button>
+            </div>
+        </form>
+    </div>
+
+    <div th:replace="~{fragments :: stockTable(${items}, true)}"></div>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

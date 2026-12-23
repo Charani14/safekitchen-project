@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Home')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+
+    <!-- hero with search -->
+    <section class="sk-hero">
+        <div>
+            <h1>Check hotel hygiene before you eat</h1>
+            <p>Browse registered hotels and kitchens, see their rating and reviews, and share your own experience. No login needed.</p>
+            <form method="get" th:action="@{/}" class="sk-hero-search">
+                <i class="bi bi-search"></i>
+                <input type="text" name="q" th:value="${q}" placeholder="Search by hotel name or license">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+        <img th:src="@{/images/hero-kitchen.svg}" alt="" class="sk-hero-img d-none d-md-block">
+    </section>
+
+    <div class="sk-page-head">
+        <div>
+            <h4 class="sk-title">Registered hotels</h4>
+            <p class="sk-subtitle"><span th:text="${#lists.size(cards)}">0</span> hotels listed</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-sm-6 col-lg-4" th:each="c : ${cards}">
+            <div class="card sk-hotel-card h-100">
+                <div class="sk-hotel-img">
+                    <img th:src="${c.hotel.imagePath ?: '/images/hotel-placeholder.svg'}" alt="Hotel photo">
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <h5 class="fw-bold mb-0" th:text="${c.hotel.name}">Hotel</h5>
+                        <span th:replace="~{fragments :: statusBadge(${c.hotel.status})}"></span>
+                    </div>
+                    <p class="small text-muted mb-2"><i class="bi bi-geo-alt"></i> <span th:text="${c.hotel.address}">Address</span></p>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span th:replace="~{fragments :: stars(${c.average})}"></span>
+                        <span class="small text-muted">
+                            <span th:text="${#numbers.formatDecimal(c.average,1,1)}">0.0</span>
+                            (<span th:text="${c.count}">0</span> reviews)
+                        </span>
+                    </div>
+                    <a class="btn btn-outline-primary mt-auto" th:href="@{/hotels/{id}(id=${c.hotel.id})}">
+                        View and review <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(cards)}">
+            <div class="card sk-empty"><i class="bi bi-search fs-2"></i><p class="mb-0 mt-2">No hotels found for this search</p></div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

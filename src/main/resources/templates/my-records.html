@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My Records')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+    <h4 class="sk-title">My Records</h4>
+    <p class="mb-4">
+        <strong th:text="${user.name}">Name</strong> |
+        <span th:text="${user.role}">ROLE</span> |
+        Hotel: <span th:text="${user.hotel != null ? user.hotel.name : 'No hotel'}">Hotel</span> |
+        Duty: <span th:text="${user.dutyStart ?: '-'}">-</span> to <span th:text="${user.dutyEnd ?: '-'}">-</span>
+    </p>
+
+    <h5 class="sk-section">Stock I added</h5>
+    <table class="table table-sm table-bordered bg-white mb-4">
+        <thead class="table-light"><tr><th>Name</th><th>Type</th><th>Qty</th><th>Expiry</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${stock}">
+            <td th:text="${s.name}">Item</td><td th:text="${s.type}">VEG</td>
+            <td th:text="${s.quantity + ' ' + s.unit}">1 kg</td>
+            <td th:text="${s.expiryDate}">2026-12-20</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(stock)}"><td colspan="5" class="text-muted">No records</td></tr>
+        </tbody>
+    </table>
+
+    <h5 class="sk-section">Cleaning logs I made</h5>
+    <table class="table table-sm table-bordered bg-white">
+        <thead class="table-light"><tr><th>Date</th><th>Area</th><th>Work Done</th><th>Temp (C)</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${logs}">
+            <td th:text="${l.logDate}">2026-12-14</td><td th:text="${l.area}">KITCHEN</td>
+            <td th:text="${l.workDone}">Cleaned</td><td th:text="${l.temperature}">4.0</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(logs)}"><td colspan="4" class="text-muted">No records</td></tr>
+        </tbody>
+    </table>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

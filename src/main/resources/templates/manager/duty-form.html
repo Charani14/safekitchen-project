@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Duty')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container" style="max-width: 480px;">
+    <h4 class="sk-title">Duty Timing: <span th:text="${staff.name}">Staff</span></h4>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <form th:object="${form}" th:action="@{/manager/staff/{id}/duty(id=${staff.id})}" method="post" class="card card-body">
+        <label class="form-label">Duty Start</label>
+        <input type="time" th:field="*{dutyStart}" class="form-control">
+        <div class="text-danger small" th:errors="*{dutyStart}"></div>
+
+        <label class="form-label mt-2">Duty End</label>
+        <input type="time" th:field="*{dutyEnd}" class="form-control">
+        <div class="text-danger small" th:errors="*{dutyEnd}"></div>
+
+        <div class="mt-3">
+            <button class="btn btn-success" type="submit">Save</button>
+            <a class="btn btn-secondary" th:href="@{/manager/staff}">Cancel</a>
+        </div>
+    </form>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

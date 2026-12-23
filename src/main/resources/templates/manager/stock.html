@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Stock')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<div class="container sk-main py-2">
+    <div class="sk-page-head">
+        <div>
+            <h4 class="sk-title">Stock and tasks</h4>
+            <p class="sk-subtitle">Choose what to do with an item, then assign it to a staff member.</p>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}"><i class="bi bi-check-circle"></i> <span th:text="${success}"></span></div>
+    <div class="alert alert-danger" th:if="${error}"><i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span></div>
+
+    <form method="get" th:action="@{/manager/stock}" class="sk-toolbar row g-2">
+        <div class="col-md-6"><input type="text" name="q" th:value="${q}" class="form-control" placeholder="Search item"></div>
+        <div class="col-md-3">
+            <select name="type" class="form-select">
+                <option value="">All (VEG + NONVEG)</option>
+                <option th:each="t : ${T(com.safekitchen.model.FoodType).values()}"
+                        th:value="${t}" th:text="${t}" th:selected="${type == t}">VEG</option>
+            </select>
+        </div>
+        <div class="col-md-3"><button class="btn btn-outline-secondary w-100" type="submit">Filter</button></div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered bg-white mb-0">
+            <thead>
+            <tr><th>Name</th><th>Type</th><th>Qty</th><th>Expiry</th><th>Flags</th><th>Task and staff</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${items}"
+                th:classappend="${s.expired ? 'table-danger' : (s.expiringSoon ? 'table-warning' : '')}">
+                <td class="fw-semibold" th:text="${s.name}">Paneer</td>
+                <td><span class="badge" th:classappend="${s.type.name() == 'VEG' ? 'bg-success' : 'bg-danger'}" th:text="${s.type}">VEG</span></td>
+                <td th:text="${s.quantity + ' ' + s.unit}">10 kg</td>
+                <td th:text="${s.expiryDate}">2026-12-20</td>
+                <td>
+                    <span th:if="${s.expired}" class="badge bg-danger">EXPIRED</span>
+                    <span th:if="${s.expiringSoon}" class="badge bg-warning text-dark">EXPIRING SOON</span>
+                </td>
+                <td>
+                    <form
+                          th:action="@{/manager/stock/{id}/task(id=${s.id})}" method="post"
+                          class="d-flex flex-wrap gap-2 align-items-center">
+                        <select name="taskAction" class="form-select form-select-sm" style="min-width: 200px;">
+                            <option value="">No task</option>
+                            <option th:each="a : ${actions}" th:value="${a}" th:text="${a.label}"
+                                    th:selected="${s.taskAction == a}">Use first</option>
+                        </select>
+                        <select name="staffId" class="form-select form-select-sm" style="min-width: 160px;">
+                            <option value="">Not assigned</option>
+                            <option th:each="st : ${staff}" th:value="${st.id}" th:text="${st.name}"
+                                    th:selected="${s.assignedTo != null and s.assignedTo.id == st.id}">Staff</option>
+                        </select>
+                        <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-check2"></i> Save</button>
+                        <span th:if="${s.taskDone}" class="badge bg-success">DONE</span>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(items)}">
+                <td colspan="6" class="text-center text-muted py-4">No stock items found</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>
